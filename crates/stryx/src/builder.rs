@@ -566,6 +566,31 @@ pub struct TableMetadata {
     pub compression: Compression,
 }
 
+impl std::fmt::Display for TableMetadata {
+    fn fmt(&self, f: &mut std::fmt::Formatter<'_>) -> std::fmt::Result {
+        let min_key = self.min_key.as_deref().map(String::from_utf8_lossy);
+        let max_key = self.max_key.as_deref().map(String::from_utf8_lossy);
+
+        writeln!(f, "Table Metadata")?;
+        writeln!(f, "  Record count : {}", self.record_count)?;
+        writeln!(f, "  Block count  : {}", self.block_count)?;
+        writeln!(f, "  File size    : {} bytes", self.file_size)?;
+        writeln!(
+            f,
+            "  Min key      : {}",
+            min_key.as_deref().unwrap_or("N/A")
+        )?;
+        writeln!(
+            f,
+            "  Max key      : {}",
+            max_key.as_deref().unwrap_or("N/A")
+        )?;
+        writeln!(f, "  Index offset : {} bytes", self.index_offset)?;
+        writeln!(f, "  Index size   : {} bytes", self.index_size)?;
+        write!(f, "  Compression  : {:?}", self.compression)
+    }
+}
+
 impl TableMetadata {
     fn len(&self) -> usize {
         size_of::<u64>() // record_count

@@ -11,3 +11,6 @@ path = "src/main.rs"
 stryx = { path = "../stryx" }
 anyhow.workspace = true
 clap.workspace = true
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+csv = "1"
