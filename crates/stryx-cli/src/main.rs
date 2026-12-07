@@ -16,6 +16,7 @@ use stryx::{
     reader::TableReader,
 };
 
+/// A command-line utility for creating, querying, and managing Stryx tables.
 #[derive(Parser, Debug)]
 #[command(version, about, long_about = None)]
 pub struct Cli {
@@ -25,112 +26,164 @@ pub struct Cli {
 
 #[derive(Subcommand, Debug)]
 pub enum Command {
+    /// Create a Stryx table from an input file.
     Create(CreateArgs),
+
+    /// Display table metadata and configuration.
     Inspect(InspectArgs),
+
+    /// Retrieve the value associated with a specific key.
     Get(GetArgs),
+
+    /// Scan table records with optional prefix filtering and result limits.
     Scan(ScanArgs),
+
+    /// Verify the integrity of a Stryx table.
     Verify(VerifyArgs),
+
+    /// Display table statistics.
     Stats(StatsArgs),
 }
 
 #[derive(Debug, Clone, Copy, Default, PartialEq, Eq, ValueEnum)]
 pub enum InputFormat {
+    /// Delimiter-separated key-value records.
     #[default]
     Delimited,
+
+    /// Comma-separated values.
     Csv,
+
+    /// JSON-formatted key-value records.
     Json,
+
+    /// Newline-delimited JSON records.
     Jsonl,
 }
 
 #[derive(Args, Debug)]
 pub struct CreateArgs {
+    /// Path to the input file containing key-value records.
     pub input: PathBuf,
 
+    /// Path to the generated Stryx table.
     #[arg(short, long)]
     pub output: PathBuf,
 
+    /// Format of the input file.
     #[arg(long, value_enum, default_value_t = InputFormat::Delimited)]
     pub format: InputFormat,
 
+    /// Field separator for delimited input.
     #[arg(long, value_parser = parse_delimiter)]
     pub delimiter: Option<char>,
 
+    /// Treat the first row of the input as a header.
     #[arg(long)]
     pub headers: bool,
 
+    /// Compression algorithm used to store table data.
     #[arg(long, value_enum, default_value_t = Compression::None)]
     pub compression: Compression,
 
+    /// Probabilistic filter used to accelerate key lookups.
     #[arg(long, value_enum, default_value_t = Filter::BinaryFuse16)]
     pub filter: Filter,
 }
 
 #[derive(Args, Debug)]
 pub struct InspectArgs {
+    /// Path to the Stryx table to inspect.
     pub table: PathBuf,
 }
 
 #[derive(Args, Debug)]
 pub struct GetArgs {
+    /// Path to the Stryx table to query.
     pub table: PathBuf,
 
+    /// Key to look up in the table.
     #[arg(long)]
     pub key: String,
 }
 
 #[derive(Args, Debug)]
 pub struct ScanArgs {
+    /// Path to the Stryx table to scan.
     pub table: PathBuf,
 
+    /// Only return records whose keys begin with this prefix.
     #[arg(long)]
     pub prefix: Option<String>,
 
+    /// Maximum number of records to return.
     #[arg(long)]
     pub limit: Option<usize>,
 }
 
 #[derive(Args, Debug)]
 pub struct VerifyArgs {
+    /// Path to the Stryx table to verify.
     pub table: PathBuf,
 }
 
 #[derive(Args, Debug)]
 pub struct StatsArgs {
+    /// Path to the Stryx table to analyze.
     pub table: PathBuf,
 }
 
 #[derive(Args, Debug)]
 pub struct BenchArgs {
+    /// Path to the Stryx table to benchmark.
     pub table: PathBuf,
 
+    /// Table operation to benchmark.
     #[arg(long, value_enum)]
     pub operation: BenchOperation,
 
+    /// Number of worker threads to use during the benchmark.
     #[arg(long, default_value_t = 1)]
     pub threads: usize,
 
+    /// Number of benchmark iterations to perform.
     #[arg(long, default_value_t = 10_000)]
     pub iterations: usize,
 }
 
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Compression {
+    /// Store table data without compression.
     None,
+
+    /// LZ4 compression, optimized for speed.
     Lz4,
+
+    /// Zstandard compression, balancing speed and compression ratio.
     Zstd,
 }
 
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum Filter {
+    /// Disable probabilistic key filtering.
     None,
+
+    /// 8-bit Binary Fuse filter with lower memory overhead.
     BinaryFuse8,
+
+    /// 16-bit Binary Fuse filter balancing size and false-positive rate.
     BinaryFuse16,
+
+    /// 32-bit Binary Fuse filter with a very low false-positive rate.
     BinaryFuse32,
 }
 
 #[derive(ValueEnum, Debug, Clone, Copy, PartialEq, Eq)]
 pub enum BenchOperation {
+    /// Benchmark point lookups by key.
     Get,
+
+    /// Benchmark sequential table scans.
     Scan,
 }
 
