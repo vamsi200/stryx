@@ -3,6 +3,8 @@
 An immutable, sorted key-value table format and reader/writer library in Rust, in the spirit of an SSTable.
 You write a set of key-value pairs once, and then read it back with fast point lookups, batch lookups and ordered scans.
 
+>Write up: https://dev.to/vamshi_993/i-built-an-sstable-storage-engine-2dol
+
 ## Details
 - **One file, read-only after writing.** Records are sorted by key and grouped into blocks.
 - **Sparse index.** One entry per block, so memory use stays small even for large tables.
