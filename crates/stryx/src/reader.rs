@@ -1212,49 +1212,40 @@ impl std::fmt::Display for ReadStats {
             Some(self.bytes_decompressed as f64 / self.bytes_read as f64)
         };
 
-        writeln!(f, "ReadStats {{")?;
+        let ratio_str = match ratio {
+            Some(r) => format!("{r:.2}x"),
+            None => "n/a".to_string(),
+        };
 
-        writeln!(f, "  I/O:")?;
-        writeln!(f, "    blocks read:        {}", self.blocks_read)?;
+        let hit_rate_str = match hit_rate {
+            Some(r) => format!("{r:.1}%"),
+            None => "n/a".to_string(),
+        };
+
+        writeln!(f, "Read Stats")?;
+        writeln!(f, "  Blocks read         : {}", self.blocks_read)?;
         writeln!(
             f,
-            "    bytes read:         {} ({})",
+            "  Bytes read          : {} ({})",
             bytes(self.bytes_read),
             self.bytes_read
         )?;
-
-        writeln!(f, "  Decompression:")?;
-        writeln!(f, "    blocks decompressed: {}", self.blocks_decompressed)?;
+        writeln!(f, "  Blocks decompressed : {}", self.blocks_decompressed)?;
         writeln!(
             f,
-            "    bytes decompressed:  {} ({})",
+            "  Bytes decompressed  : {} ({})",
             bytes(self.bytes_decompressed),
             self.bytes_decompressed
         )?;
-
-        match ratio {
-            Some(r) => writeln!(f, "    compression ratio:   {r:.2}x")?,
-            None => writeln!(f, "    compression ratio:   n/a")?,
-        }
-
-        writeln!(f, "  Point lookups:")?;
-        writeln!(f, "    total:  {}", self.point_lookups)?;
-        writeln!(f, "    hits:   {}", self.point_hits)?;
-        writeln!(f, "    misses: {}", self.point_misses)?;
-
-        match hit_rate {
-            Some(r) => writeln!(f, "    hit rate: {r:.1}%")?,
-            None => writeln!(f, "    hit rate: n/a")?,
-        }
-
-        writeln!(f, "  Queries:")?;
-        writeln!(f, "    prefix: {}", self.prefix_queries)?;
-        writeln!(f, "    range:  {}", self.range_queries)?;
-        writeln!(f, "    iter:   {}", self.iter_queries)?;
-
-        writeln!(f, "  Checksum failures: {}", self.checksum_failures)?;
-
-        write!(f, "}}")
+        writeln!(f, "  Compression ratio   : {}", ratio_str)?;
+        writeln!(f, "  Point lookups       : {}", self.point_lookups)?;
+        writeln!(f, "  Point hits          : {}", self.point_hits)?;
+        writeln!(f, "  Point misses        : {}", self.point_misses)?;
+        writeln!(f, "  Hit rate            : {}", hit_rate_str)?;
+        writeln!(f, "  Prefix queries      : {}", self.prefix_queries)?;
+        writeln!(f, "  Range queries       : {}", self.range_queries)?;
+        writeln!(f, "  Iter queries        : {}", self.iter_queries)?;
+        write!(f, "  Checksum failures   : {}", self.checksum_failures)
     }
 }
 

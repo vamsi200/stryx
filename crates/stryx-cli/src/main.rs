@@ -12,7 +12,9 @@ use serde_json::Value;
 
 use stryx::{
     builder::TableBuilder,
-    config::{Compression as StryxCompression, FilterType, KeyOrder, TableOptions},
+    config::{
+        Compression as StryxCompression, DuplicatePolicy, FilterType, KeyOrder, TableOptions,
+    },
     reader::TableReader,
 };
 
@@ -89,6 +91,14 @@ pub struct CreateArgs {
     /// Probabilistic filter used to accelerate key lookups.
     #[arg(long, value_enum, default_value_t = Filter::BinaryFuse16)]
     pub filter: Filter,
+
+    /// Allow duplicate keys
+    #[arg(long)]
+    pub allow_duplicates: bool,
+
+    /// Automatically sort input records lexicographically before writing.
+    #[arg(long)]
+    pub sort: bool,
 }
 
 #[derive(Args, Debug)]
@@ -221,7 +231,16 @@ fn create(args: CreateArgs) -> Result<()> {
             Filter::BinaryFuse16 => FilterType::BinaryFuse16,
             Filter::BinaryFuse32 => FilterType::BinaryFuse32,
         },
-        key_order: KeyOrder::Lexicographic,
+        duplicate_policy: if args.allow_duplicates {
+            DuplicatePolicy::Allow
+        } else {
+            DuplicatePolicy::Reject
+        },
+        key_order: if args.sort {
+            KeyOrder::Lexicographic
+        } else {
+            KeyOrder::Presorted
+        },
         ..TableOptions::default()
     };
 
@@ -554,9 +573,12 @@ fn verify(args: VerifyArgs) -> Result<()> {
 }
 
 fn stats(args: StatsArgs) -> Result<()> {
-    let reader = TableReader::open(&args.table)?;
+    let mut reader = TableReader::open(&args.table)?;
 
     println!("{}", reader.metadata());
+
+    for _record in reader.iter() {}
+
     println!("\n{}", reader.stats());
 
     Ok(())

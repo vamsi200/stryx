@@ -510,31 +510,27 @@ impl std::fmt::Display for WriteStatistics {
             Some(self.bytes_written as f64 / self.record_count as f64)
         };
 
-        writeln!(f, "WriteStatistics {{")?;
+        let avg_block_str = match avg_block {
+            Some(b) => format!("{} ({b})", bytes(b)),
+            None => "n/a".to_string(),
+        };
 
-        writeln!(f, "  Records:")?;
-        writeln!(f, "    count: {}", self.record_count)?;
+        let avg_record_str = match avg_record {
+            Some(r) => format!("{r:.2}"),
+            None => "n/a".to_string(),
+        };
 
-        writeln!(f, "  I/O:")?;
-        writeln!(f, "    blocks written: {}", self.blocks_written)?;
+        writeln!(f, "Write Stats")?;
+        writeln!(f, "  Record count  : {}", self.record_count)?;
+        writeln!(f, "  Blocks written: {}", self.blocks_written)?;
         writeln!(
             f,
-            "    bytes written:  {} ({})",
+            "  Bytes written : {} ({})",
             bytes(self.bytes_written),
             self.bytes_written
         )?;
-
-        writeln!(f, "  Averages:")?;
-        match avg_block {
-            Some(b) => writeln!(f, "    bytes/block:  {} ({b})", bytes(b))?,
-            None => writeln!(f, "    bytes/block:  n/a")?,
-        }
-        match avg_record {
-            Some(r) => writeln!(f, "    bytes/record: {r:.2}")?,
-            None => writeln!(f, "    bytes/record: n/a")?,
-        }
-
-        write!(f, "}}")
+        writeln!(f, "  Bytes/block   : {}", avg_block_str)?;
+        write!(f, "  Bytes/record  : {}", avg_record_str)
     }
 }
 
